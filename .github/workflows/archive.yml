@@ -1,0 +1,105 @@
+name: Archive French Procurement and Liquidations
+
+on:
+  workflow_dispatch:
+  schedule:
+    # UTC: 00:15, 06:15 and 12:15 on January 20 (after the cutoff).
+    - cron: '15 0,6,12 20 1 *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: france-procurement-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Prepare snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAMP=$(date -u +'%Y-%m-%d_%H-%M-%S')
+          DIR="snapshots/${STAMP}_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
+          RAW="$RUNNER_TEMP/france-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$DIR" "$RAW"
+          echo "STAMP=${STAMP}_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+          echo "DIR=$DIR" >> "$GITHUB_ENV"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+          # Preserve full source downloads only on or after the final cutoff.
+          if [[ $(date -u +%F) < '2027-01-20' ]]; then
+            echo 'FINAL_ARCHIVE=false' >> "$GITHUB_ENV"
+          else
+            echo 'FINAL_ARCHIVE=true' >> "$GITHUB_ENV"
+          fi
+
+      - name: Download source data
+        shell: bash
+        run: |
+          set -euo pipefail
+          DECP='https://www.data.gouv.fr/api/1/datasets/r/22847056-61df-452d-837d-8b8ceadbfc52'
+          BODACC='https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/annonces-commerciales/exports/csv'
+          {
+            echo 'DECP consolidated tabular dataset (Colin Maudry / Colmo, Licence Ouverte 2.0)'
+            echo "Requested URL: $DECP"
+            echo "DECP download started: $(date -u +%FT%TZ)"
+          } > "$DIR/sources.txt"
+          curl -fL --retry 3 --retry-all-errors --connect-timeout 30 --max-time 1200 \
+            -w 'Effective URL: %{url_effective}\n' "$DECP" \
+            -o "$RAW/decp.csv.gz" >> "$DIR/sources.txt"
+          echo "DECP download completed: $(date -u +%FT%TZ)" >> "$DIR/sources.txt"
+          gzip -t "$RAW/decp.csv.gz"
+          {
+            echo ''
+            echo 'BODACC commercial notices (DILA)'
+            echo "BODACC download started: $(date -u +%FT%TZ)"
+          } >> "$DIR/sources.txt"
+          curl -fL --get --retry 3 --retry-all-errors --connect-timeout 30 --max-time 1200 \
+            --data-urlencode "where=dateparution >= '2025-01-01' AND dateparution <= '2027-01-19' AND familleavis_lib = 'Procédures collectives'" \
+            --data-urlencode 'select=id,dateparution,registre,commercant,jugement,typeavis_lib' \
+            -w 'Effective URL: %{url_effective}\n' "$BODACC" \
+            -o "$RAW/bodacc.csv" >> "$DIR/sources.txt"
+          echo "BODACC download completed: $(date -u +%FT%TZ)" >> "$DIR/sources.txt"
+
+      - name: Calculate matching suppliers (standard Python only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 resolve.py "$RAW/decp.csv.gz" "$RAW/bodacc.csv" "$DIR"
+          cp resolve.py "$DIR/resolve.py"
+          if [[ "$FINAL_ARCHIVE" == 'true' ]]; then
+            echo "Raw input release: https://github.com/$GITHUB_REPOSITORY/releases/tag/snapshot-$STAMP" >> "$DIR/sources.txt"
+            gzip -n -c "$RAW/bodacc.csv" > "$RAW/bodacc.csv.gz"
+          fi
+          (cd "$DIR" && sha256sum *.csv *.json *.py sources.txt resolution_count.txt > checksums.txt)
+          echo "### Matched SIREN count: $(cat "$DIR/resolution_count.txt")" >> "$GITHUB_STEP_SUMMARY"
+          echo "Supporting data: \`$DIR\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save compact evidence to repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$DIR"
+          git commit -m "Archive French procurement and BODACC $STAMP"
+          git push
+
+      - name: Preserve original source downloads as release assets
+        if: env.FINAL_ARCHIVE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "snapshot-$STAMP" \
+            "$RAW/decp.csv.gz" "$RAW/bodacc.csv.gz" \
+            --target "$(git rev-parse HEAD)" \
+            --title "Source snapshot $STAMP" \
+            --notes "Original DECP gzip and BODACC CSV (losslessly gzip-compressed). Filtered evidence, timestamps and SHA-256 hashes are in $DIR. The BODACC query uses the specified inclusive publication dates and insolvency category."
