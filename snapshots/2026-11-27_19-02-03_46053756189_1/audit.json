@@ -1,0 +1,50 @@
+{
+  "processed_utc": "2026-11-27T19:03:50.390706+00:00",
+  "publication_window": [
+    "2025-01-01",
+    "2027-01-19"
+  ],
+  "counts": {
+    "decp_rows": 3407196,
+    "excluded_supplier_id_rows": 4209,
+    "bodacc_rows": 383309
+  },
+  "cohort_size": 12465,
+  "qualifying_award_rows": 36098,
+  "matched_suppliers": 133,
+  "judgment_labels": [
+    "Jugement d'ouverture de liquidation judiciaire",
+    "Jugement de conversion en liquidation judiciaire",
+    "Jugement de conversion en liquidation judiciaire de la procédure de sauvegarde",
+    "Jugement mettant fin à la procédure de traitement de sortie de crise et ouvrant une procédure de liquidation judiciaire",
+    "Jugement prononçant la résolution du plan de cession et la liquidation judiciaire",
+    "Jugement prononçant la résolution du plan de redressement et la liquidation judiciaire",
+    "Jugement prononçant la résolution du plan de sauvegarde accélérée et la liquidation judiciaire",
+    "Jugement prononçant la résolution du plan de sauvegarde et la liquidation judiciaire",
+    "Jugement prononçant la résolution du plan de traitement de sortie de crise et la liquidation judiciaire"
+  ],
+  "qualifying_notice_counts_by_label": {
+    "Jugement d'ouverture de liquidation judiciaire": 82770,
+    "Jugement de conversion en liquidation judiciaire": 26023,
+    "Jugement prononçant la résolution du plan de redressement et la liquidation judiciaire": 3540,
+    "Jugement de conversion en liquidation judiciaire de la procédure de sauvegarde": 413,
+    "Jugement prononçant la résolution du plan de sauvegarde et la liquidation judiciaire": 259,
+    "Jugement prononçant la résolution du plan de cession et la liquidation judiciaire": 5,
+    "Jugement prononçant la résolution du plan de sauvegarde accélérée et la liquidation judiciaire": 4,
+    "Jugement prononçant la résolution du plan de traitement de sortie de crise et la liquidation judiciaire": 13,
+    "Jugement mettant fin à la procédure de traitement de sortie de crise et ouvrant une procédure de liquidation judiciaire": 2
+  },
+  "other_liquidation_labels": {
+    "Liste des créances nées après le jugement d'ouverture d'une procédure de liquidation judiciaire": 17788,
+    "Jugement de reprise de la procédure de liquidation judiciaire": 1009,
+    "Jugement d'extension de liquidation judiciaire": 406,
+    "Rétractation de prononcé de liquidation judiciaire sur tierce opposition": 39,
+    "Autre jugement de liquidation des biens": 4,
+    "Jugement de clôture de la liquidation des biens pour insuffisance d'actif": 3
+  },
+  "source_sha256": {
+    "decp": "1a0817b96ffd986c3a568488d4a585f980e8bbf93cf9b37ee9fd59d5b173b16b",
+    "bodacc": "bf3392b49fde77e89c6b007d093cc8308e5cfcd3990cde0c8ca07c67ceb72d57"
+  },
+  "identifier_policy": "Format only; no checksum or registry validation; all-zero identifiers are not specially excluded."
+}

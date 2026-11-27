@@ -1,0 +1,10 @@
+DECP consolidated tabular dataset (Colin Maudry / Colmo, Licence Ouverte 2.0)
+Requested URL: https://www.data.gouv.fr/api/1/datasets/r/22847056-61df-452d-837d-8b8ceadbfc52
+DECP download started: 2026-11-27T19:02:03Z
+Effective URL: https://static.data.gouv.fr/resources/donnees-essentielles-de-la-commande-publique-consolidees-format-tabulaire/20261127-105640/decp.csv.gz
+DECP download completed: 2026-11-27T19:02:21Z
+
+BODACC commercial notices (DILA)
+BODACC download started: 2026-11-27T19:02:32Z
+Effective URL: https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/annonces-commerciales/exports/csv?where=dateparution+%3e%3d+%272025-01-01%27+AND+dateparution+%3c%3d+%272027-01-19%27+AND+familleavis_lib+%3d+%27Proc%c3%a9dures+collectives%27&select=id%2cdateparution%2cregistre%2ccommercant%2cjugement%2ctypeavis_lib
+BODACC download completed: 2026-11-27T19:03:11Z
